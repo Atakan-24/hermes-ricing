@@ -6,7 +6,13 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 
 ## Desktop showcase
 
-[![Hermes Ricing desktop with Arch-style logo in the chat and sidebar, Quran study controls and the status bar](docs/media/showcase/01-full-setup.png)](docs/GALLERY.md)
+[Watch the Quran video online with playback controls](https://atakan-24.github.io/hermes-ricing/#video) · [Full screenshot gallery](docs/GALLERY.md) · [Deutsch](docs/GALLERY.md#deutsche-übersicht)
+
+[![Hermes Ricing desktop with Arch-style logo in the chat and sidebar, Quran study controls and the status bar](docs/media/showcase/01-full-setup.png)](https://atakan-24.github.io/hermes-ricing/)
+
+[![Live Quran control bar and verse progression](docs/media/quran-live-preview.gif)](https://atakan-24.github.io/hermes-ricing/#video)
+
+The animated strip is from the actual live Arch desktop. Open the online player for play, pause and seeking.
 
 The full desktop preview shows how Quran study fits into the everyday Hermes workspace: an Arch-style number-art logo in both chat and sidebar, a dedicated Quran panel, the composer, and a compact status bar. The screenshots were rendered on the Beelink running Arch Linux using the actual plugin components in an isolated UI demonstration. Example quota/context values and sample chats are not personal account data. The English/German switch is shown in a development candidate; some labels still need translation and the candidate is not yet available in the public installer.
 
