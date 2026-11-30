@@ -2,7 +2,9 @@
 
 Quran memorization while working in Hermes Desktop is the main goal. The companion Desert Matrix theme brings an Arch-inspired prayer timetable into the chat background.
 
-**Development preview.** This repository contains the desktop plugin source being made portable for Arch Linux and macOS. English is the planned default, with a German language option. Installation, bilingual UI acceptance, and the Arch walkthrough are in progress; this is not a finished release.
+**Development preview for macOS and Arch Linux.** Hermes Ricing runs as desktop plugins on both platforms, with a compatible existing Hermes Desktop installation. The code-only installer has been tested on both macOS and Arch Linux. English is the planned default, with a German language option; complete bilingual and fresh-install audio acceptance are still in progress.
+
+[macOS preview](#macos-preview) · [Arch Linux preview](#live-arch-linux-preview) · [Installation](#install-the-development-preview-hermes-only)
 
 ## Desktop showcase
 
@@ -34,6 +36,14 @@ The full desktop preview shows how Quran study fits into the everyday Hermes wor
 The prayer preview temporarily reveals the timetable in the chat background. The normal view uses the logo alone; the sidebar appearance is configurable separately. The countdown opens the dedicated Desert Matrix view.
 
 [Full screenshot gallery and controls guide](docs/GALLERY.md) · [Deutsche Übersicht](docs/GALLERY.md#deutsche-übersicht)
+
+## macOS preview
+
+![Hermes Ricing on macOS with Arch-style wallpaper, Quran learning controls, language switch and quota bar](docs/media/showcase/mac-workspace.png)
+
+Captured on the author's Mac using the locally installed plugin components in an isolated, empty demo workspace. No personal conversations, chat titles or real quota values are shown. The language switch and some other controls pictured are from the private development configuration; the public installer ships the code-only preview.
+
+The same five plugin entry points install on macOS. Installation, repeat installation, uninstall and collision refusal were verified in a temporary Hermes home on the Mac without changing the existing personal configuration. The full portable recitation-data setup remains a separate task.
 
 ## Live Arch Linux preview
 

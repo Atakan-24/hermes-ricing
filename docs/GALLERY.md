@@ -10,6 +10,12 @@ These screenshots show the actual plugin components running in an isolated Chrom
 
 The usual layout keeps the Quran panel above the composer, with the compact status bar below. The number-art logo can appear in both the conversation area and the sidebar. Background visibility and sidebar opacity are separately adjustable.
 
+## macOS workspace
+
+![Mac workspace preview with Quran panel, Arch artwork and provider quotas](media/showcase/mac-workspace.png)
+
+This preview was rendered on macOS using the author's locally installed plugin components in a clean demo workspace. No private chat history, chat titles or account information is included; quota values are illustrative. The public code-only installer is tested on macOS as well as Arch Linux, but some details shown are private development features.
+
 ## Status bar
 
 ![Detail of Codex and Claude quota meters, context and tools](media/showcase/07-limits-detail.png)
@@ -57,6 +63,7 @@ The EN/DE control demonstrates the language switch in the development candidate.
 
 Die Galerie zeigt die tatsächlichen Plugin-Komponenten in einer isolierten Oberflächen-Demo auf dem Arch-Linux-Beelink. Beispiel-Chats, Limit- und Kontextwerte sind keine persönlichen Nutzerdaten. Die bestehende Live-Aufnahme ist separat in der [README](../README.md) verlinkt.
 
+- [macOS-Vorschau](#macos-workspace): lokale Mac-Plugins in einer leeren Demo-Oberfläche ohne private Chats oder echte Kontingentwerte. Der Code-Installer wurde auf macOS und Arch Linux geprüft.
 - [Gesamtes Desktop-Layout](#full-workspace): Arch-Ziffernlogo im Chat und in der Seitenleiste, Quran-Leiste und Schreibbox.
 - [Limit-Leiste](#status-bar): Codex und Claude mit Sitzungs- und Wochenkontingenten sowie Reset-Zeiten, sofern Daten verfügbar sind. Daneben Kontext, Kompaktierung, Übergabe und Werkzeuge.
 - [Quran-Fokus](#quran-focus): arabischer Text bleibt hell, die übrige Oberfläche kann individuell abgedunkelt werden.
