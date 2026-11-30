@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.mp3
+*.wav
+*.mp4
+*.env
+settings.json
+durations.json
+quran-words.json
+quran-text.json
+timing.json
+private/
+artifacts/

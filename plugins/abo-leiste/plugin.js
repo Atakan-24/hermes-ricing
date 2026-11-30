@@ -1,0 +1,120 @@
+// Hermes Desktop: two read-only subscription meters, scoped to this computer's default profile.
+import { COMPOSER_AREAS, gatewayActivationEpoch, host, Popover, PopoverContent, PopoverTrigger, useQuery, useValue } from '@hermes/plugin-sdk'
+import { createElement as h, useEffect, useState } from 'react'
+
+const ID = 'abo-leiste'
+const plans = [['Codex', 'openai-codex'], ['Claude', 'claude-subscription-directsdk-experimental']]
+const fmt = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
+const time = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })
+const inline = { display: 'inline-flex', flexWrap: 'nowrap', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }
+const strip = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 7, rowGap: 2, maxWidth: '100%', lineHeight: '13px', fontSize: '11px', fontVariantNumeric: 'tabular-nums', color: 'var(--ui-text-secondary)' }
+const pct = n => n > 0 && n < 0.1 ? '<0,1 %' : `${fmt.format(n)} %`
+
+function period(label) {
+  const key = String(label || '').trim().toLowerCase()
+  if (['weekly', 'current week', 'week', '7d', '7-day', '7 days'].includes(key)) return 'Woche'
+  if (['current session', 'session', '5h', '5-hour', '5 hours', 'five hour'].includes(key)) return 'Sitzung'
+  return null
+}
+
+function windowsFor(row, now) {
+  const selected = []
+  const usage = row?.usage
+  if (row?.authenticated === false || usage?.accounts?.length || !Array.isArray(usage?.windows)) return selected
+  for (const w of usage.windows) {
+    const name = period(w?.label)
+    if (!name || (w.scope && w.scope !== 'account') || !Number.isFinite(w.used_percent) || w.used_percent < 0 || w.used_percent > 100) continue
+    const reset = Date.parse(w.resets_at)
+    if (Number.isFinite(reset) && reset <= now) continue
+    selected.push({ name, free: 100 - w.used_percent, reset })
+  }
+  return selected.sort((a, b) => (a.name === 'Sitzung' ? 0 : 1) - (b.name === 'Sitzung' ? 0 : 1))
+}
+
+async function readPlans(epoch) {
+  const routes = await host.profileRoutes()
+  const route = routes.find(r => r.connectionId === 'local' && r.mode === 'local' && r.profile === 'default' && r.targetProfile === 'default')
+  if (!route || epoch !== gatewayActivationEpoch()) throw Error('Keine lokale Abo-Auskunft')
+  const result = await host.requestProfile(route, 'model.options', { refresh: false, include_unconfigured: false })
+  if (!Array.isArray(result?.providers) || epoch !== gatewayActivationEpoch()) throw Error('Keine aktuelle Abo-Auskunft')
+  const now = Date.now()
+  return plans.map(([, id]) => windowsFor(result.providers.find(r => r.slug === id), now))
+}
+
+const tokenFmt = new Intl.NumberFormat('de-DE')
+const tokenCount = n => `${tokenFmt.format(n)} Tokens`
+function Ranking({label,rows}) {
+  if(!Array.isArray(rows)||!rows.length)return null
+  const line=([title,n],i)=>h('div',{key:i,style:{display:'flex',gap:9,justifyContent:'space-between',padding:'2px 0'}},h('span',{style:{overflowWrap:'anywhere'}},title),h('span',{style:{whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'}},tokenFmt.format(n)))
+  return h('section',{style:{marginTop:6}},h('b',null,label),rows.slice(0,4).map(line),rows.length>4&&h('details',null,h('summary',{style:{cursor:'pointer'}},`Alle ${rows.length} anzeigen`),rows.slice(4).map(line)))
+}
+function Usage({name,windows,usage}) {
+  const key=name.toLowerCase(),local=usage?.hermes?.[key],other=usage?.[key],client=name==='Claude'?'Claude Code':'Codex-App / CLI'
+  const section={paddingTop:8,marginTop:8,borderTop:'1px solid var(--ui-stroke-secondary)'}
+  return h(Popover,null,h(PopoverTrigger,{asChild:true},h('button',{type:'button',title:`Verbrauch von ${name} ansehen`,'aria-label':`${name}: Verbrauch anzeigen`,style:{border:0,background:'transparent',padding:0,textAlign:'left',font:'inherit',fontWeight:600,cursor:'pointer',color:'var(--ui-text-primary)',textDecoration:'underline dotted',textUnderlineOffset:3}},name)),
+    h(PopoverContent,{side:'top',align:'start','aria-label':`${name} – Verbrauch`,style:{width:'min(360px, 92vw)',maxHeight:'min(65vh, 520px)',overflowY:'auto',padding:12,fontSize:12,lineHeight:'17px'}},
+      h('strong',{style:{fontSize:15}},`${name} · Verbrauch`),h('div',{style:{marginTop:6}},...['Sitzung','Woche'].map(period=>{const w=windows.find(v=>v.name===period);return h('div',{key:period},`${period}: ${w?pct(100-w.free)+' des Abo-Limits verbraucht':'nicht gemeldet'}`)})),
+      h('p',{style:section},'Lokaler Verlauf auf diesem Mac · alle gespeicherten Zeiträume. Die Tokens zeigen, wofür du den Anbieter genutzt hast – nicht den Abo-Prozentsatz je Aufgabe.'),
+      h('div',{style:section},h('strong',null,'Hermes'),!local?h('p',null,'Lokale Hermes-Daten nicht verfügbar.'):!local.tokens?h('p',null,'Für diesen Anbieter ist in Hermes noch kein Verbrauch zugeordnet.'):h('div',null,h('div',null,tokenCount(local.tokens)),h(Ranking,{label:'Nach Aufgabe',rows:local.tasks}),h(Ranking,{label:'Nach Chat',rows:local.chats}))),
+      h('div',{style:section},h('strong',null,client),!other?h('p',null,'Keine lokale Datenquelle verfügbar.'):!other.tokens?h('p',null,'Keine lokalen Verbrauchseinträge gefunden.'):h('div',null,h('div',null,tokenCount(other.tokens)),h(Ranking,{label:'Nach Projektordner',rows:other.projects}))),
+      h('p',{style:{...section,color:'var(--ui-text-secondary)'}},'Quellen können sich überschneiden und werden nicht addiert. Cache-Tokens zählen mit. Nutzung auf anderen Geräten ist hier nicht aufgeschlüsselt.', usage?.checked_at?' Stand: '+time.format(new Date(usage.checked_at))+'.':'')))
+}
+
+function Plan({ name, windows, checked, fallback, credits, usage }) {
+  const details = windows.length ? [name + ': verbleibendes Abo-Limit', ...windows.map(w => `${w.name}: ${pct(w.free)} frei · Reset ${Number.isFinite(w.reset) ? time.format(w.reset) : 'nicht gemeldet'}`), `Anbieter-Cache geprüft: ${time.format(checked)}`].join('\n') : `${name}: ${fallback}`
+  const resetIn = reset => {
+    if (!Number.isFinite(reset)) return '—'
+    const minutes = Math.max(0, Math.ceil((reset - Date.now()) / 60000))
+    const days = Math.floor(minutes / 1440), hours = Math.floor(minutes % 1440 / 60), mins = minutes % 60
+    return days ? `${days} ${days===1?"Tag":"Tage"} ${hours}h` : hours ? `${hours}h ${mins}m` : `${mins}m`
+  }
+  const row = periodName => {
+    const w = windows.find(x => x.name === periodName)
+    const tone = name === 'Claude' ? '#60a5fa' : w?.free <= 10 ? 'var(--destructive, var(--ui-text-primary))' : 'color-mix(in srgb, var(--ui-accent) 45%, var(--ui-text-primary))'
+    return h('span', { key:periodName, style:inline },
+      h('span', { role:w?'meter':undefined, 'aria-label':`${name} · ${periodName}`, 'aria-valuemin':w?0:undefined, 'aria-valuemax':w?100:undefined, 'aria-valuenow':w?.free, 'aria-valuetext':w?`${pct(w.free)} frei`:undefined, style:{ display:'inline-flex', flex:'0 0 30px', width:30, height:4, borderRadius:3, overflow:'hidden', background:'var(--ui-stroke-secondary)' } },
+        w && h('span', { style:{ width:`${w.free}%`, background:tone, borderRadius:3 } })),
+      h('span', {style:{minWidth:65}}, `${w ? pct(w.free) : '—'} ${periodName}`),
+      h('span', {style:{color:'var(--ui-text-primary)',fontSize:'11px',minWidth:62,fontWeight:550},title:w&&Number.isFinite(w.reset)?`Reset: ${time.format(w.reset)}`:'Reset nicht gemeldet'}, `↻ ${resetIn(w?.reset)}`))
+  }
+
+  return h('span', { style:{...inline,gap:7}, title:details, 'data-abo':name },
+    h('span', {style:{display:'inline-flex',flexDirection:'column',gap:1}}, h(Usage,{name,windows,usage}),h(Bonus,{credits})),
+    h('span', { style:{display:'inline-flex',flexDirection:'column',gap:1} }, row('Sitzung'),row('Woche')))
+}
+
+function Bonus({credits}) {
+  const validCredits = Number.isInteger(credits?.count) && credits.count >= 0
+  const expires = validCredits && Array.isArray(credits.expires) ? credits.expires.map(v=>Date.parse(v)).filter(v=>Number.isFinite(v)&&v>Date.now()).sort((a,b)=>a-b) : []
+  const shortDate = new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit'})
+  const creditText = `${validCredits?credits.count:'—'} ↻${expires.length?' · '+shortDate.format(expires[0]):''}`
+  const creditTitle = validCredits ? [`${credits.count} verfügbare Bonus-Resets`, ...expires.map((v,i)=>`${i+1}. verfällt: ${time.format(v)}`)].join('\n') : 'Anbieter meldet keine verifizierbare Anzahl'
+  return h('span',{style:{fontSize:'12px',fontWeight:550,color:'var(--ui-text-primary)',whiteSpace:'nowrap'},title:creditTitle,'aria-label':creditTitle},creditText)
+}
+
+function AboLeiste({ctx}) {
+  const [preview,setPreview]=useState(false);useEffect(()=>{const changed=e=>setPreview(e.detail===true);window.addEventListener('desert-matrix:prayer-preview-state',changed);window.dispatchEvent(new CustomEvent('desert-matrix:prayer-preview-query'));return()=>window.removeEventListener('desert-matrix:prayer-preview-state',changed)},[]);
+  const gateway = useValue(host.state.gateway)
+  const owner = useValue(host.state.focusedSessionOwner)
+  const source = useValue(host.state.connectionId)
+  const profile = owner?.profile
+  const epoch = gatewayActivationEpoch()
+  const local = source === 'local' && owner?.connectionId === 'local' && profile === 'default'
+  const ready = local && gateway === 'open'
+  const query = useQuery({ queryKey:[ID,'v1',source,profile,epoch], queryFn:() => readPlans(epoch), enabled:ready,
+    staleTime:45000, refetchInterval:60000, refetchIntervalInBackground:false, retry:false })
+  const creditQuery = useQuery({queryKey:[ID,'bonus-resets',epoch],enabled:ready,refetchInterval:60000,retry:false,queryFn:async()=>{const r=await ctx.files.readText('data','reset-status.json');if(!r.ok)throw Error(r.message||r.error);return JSON.parse(r.text)}})
+  const usageQuery=useQuery({queryKey:[ID,'lokaler-verbrauch',source,profile,epoch],enabled:ready,refetchInterval:60000,staleTime:30000,retry:false,queryFn:async()=>{const r=await ctx.files.readText('data','verbrauch.json');if(!r.ok)throw Error('Verbrauch nicht verfügbar');const d=JSON.parse(r.text);if(!Number.isFinite(Date.parse(d.checked_at)))throw Error('Ungültiger Datenstand');return d}})
+  const creditData = ready && !creditQuery.isError && Date.now()-Date.parse(creditQuery.data?.checked_at)<20*60000 ? creditQuery.data : null
+  if (!local) return null
+  const data = ready && !query.isError ? query.data : null
+  const extra = windowsFor({usage:{windows:creditData?.claude_windows}},Date.now())
+  const fallback = !ready ? 'offline' : query.isPending ? 'lädt …' : 'nicht gemeldet'
+  return h('div', { 'data-abo-leiste':'', role:'group', 'aria-label':'Verbleibende Abo-Limits', style:strip },
+    h('button',{type:'button','aria-label':'Gebetszeiten im Hintergrund hervorheben','aria-pressed':preview,title:'Gebetszeiten im Chat-Hintergrund heller anzeigen · nochmal: zurück',style:{border:'1px solid var(--ui-stroke-secondary)',borderRadius:5,background:'transparent',color:preview?'var(--ui-accent)':'var(--ui-text-primary)',padding:'2px 5px',fontSize:11,cursor:'pointer'},onClick:()=>window.dispatchEvent(new CustomEvent('desert-matrix:prayer-preview-toggle')),onContextMenu:e=>{e.preventDefault();window.dispatchEvent(new CustomEvent('desert-matrix:background-settings'))}},'◉ Gebete'),h('button',{type:'button','aria-label':'Gebete Hintergrund einstellen',title:'Hintergrund und Helligkeit einstellen',style:{border:'1px solid var(--ui-stroke-secondary)',borderRadius:5,background:'transparent',color:'var(--ui-text-primary)',padding:'2px 4px',fontSize:11,cursor:'pointer'},onClick:()=>window.dispatchEvent(new CustomEvent('desert-matrix:background-settings'))},'⚙'),
+    ...plans.map(([name], i) => h(Plan, { key:name, name, windows:name==='Claude'?[...(data?.[i]||[]),...extra]:(data?.[i]||[]), checked:query.dataUpdatedAt||Date.parse(creditData?.checked_at)||Date.now(), fallback, usage:ready&&!usageQuery.isError?usageQuery.data:null, credits:creditData?.[name.toLowerCase()] })))
+}
+
+export default { id:ID, name:'Abo-Leiste', register(ctx) {
+  ctx.register({ id:'restbudget', area:COMPOSER_AREAS.underside, order:80, render:() => h(AboLeiste,{ctx}) })
+} }
