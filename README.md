@@ -4,6 +4,31 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 
 **Development preview.** This repository contains the desktop plugin source being made portable for Arch Linux and macOS. English is the planned default, with a German language option. Installation, bilingual UI acceptance, and the Arch walkthrough are in progress; this is not a finished release.
 
+## Desktop showcase
+
+[![Hermes Ricing desktop with Arch-style logo in the chat and sidebar, Quran study controls and the status bar](docs/media/showcase/01-full-setup.png)](docs/GALLERY.md)
+
+The full desktop preview shows how Quran study fits into the everyday Hermes workspace: an Arch-style number-art logo in both chat and sidebar, a dedicated Quran panel, the composer, and a compact status bar. The screenshots were rendered on the Beelink running Arch Linux using the actual plugin components in an isolated UI demonstration. Example quota/context values and sample chats are not personal account data. The English/German switch is shown in a development candidate; some labels still need translation and the candidate is not yet available in the public installer.
+
+### Codex and Claude limits
+
+![Close-up of the Codex and Claude session and weekly quota meters, context meter and tools](docs/media/showcase/07-limits-detail.png)
+
+- Side-by-side session and weekly remaining-quota indicators with reset timers, where provider data is available.
+- Context usage, context breakdown, compaction and handoff controls alongside the audio and layout tools.
+- Adjustable brightness and placement; Quran focus can dim the surrounding controls without hiding the Arabic text.
+- Example values in this screenshot illustrate the UI, not a guarantee of provider quotas or account access.
+
+### Quran focus and prayer timetable
+
+[![Quran focus with the rest of the interface dimmed](docs/media/showcase/02-quran-focus.png)](docs/GALLERY.md#quran-focus)
+
+[![Desert Matrix prayer timetable preview with Arch logo and dimmed chat](docs/media/showcase/05-prayer-preview.png)](docs/GALLERY.md#prayer-timetable)
+
+The prayer preview temporarily reveals the timetable in the chat background. The normal view uses the logo alone; the sidebar appearance is configurable separately. The countdown opens the dedicated Desert Matrix view.
+
+[Full screenshot gallery and controls guide](docs/GALLERY.md) · [Deutsche Übersicht](docs/GALLERY.md#deutsche-übersicht)
+
 ## Live Arch Linux preview
 
 Captured from the actual Beelink Hermes Desktop while Al-Ikhlas is playing. The word highlight and remaining time advance with the recording. The current personal preview still uses German labels. The public clip is silent and cropped to exclude private chat, account details and translated text; it is not a demonstration of a fresh public installation.
