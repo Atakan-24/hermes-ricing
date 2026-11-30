@@ -18,6 +18,14 @@ The animated strip is from the actual live Arch desktop. Open the online player 
 
 The full desktop preview shows how Quran study fits into the everyday Hermes workspace: an Arch-style number-art logo in both chat and sidebar, a dedicated Quran panel, the composer, and a compact status bar. The screenshots were rendered on the Beelink running Arch Linux using the actual plugin components in an isolated UI demonstration. Example quota/context values and sample chats are not personal account data. The English/German switch is shown in a development candidate; some labels still need translation and the candidate is not yet available in the public installer.
 
+### Full workspace in motion
+
+[![Animated Arch background, dimming and Quran focus](docs/media/hermes-workspace/motion.gif)](https://atakan-24.github.io/hermes-ricing/#workspace-motion)
+
+[![Quran reading in the full Hermes workspace](docs/media/hermes-workspace/reading.png)](https://atakan-24.github.io/hermes-ricing/#workspace-motion)
+
+[▶ Watch the full setup video](https://atakan-24.github.io/hermes-ricing/#workspace-motion). Actual Mac plugin components in a private-data-free demo shell: animated hue cycling, focus dimming, recording-aligned Quran tracking and prayer timetable preview. Silent simulated playback; sample quota values.
+
 ### Codex and Claude limits
 
 ![Close-up of the Codex and Claude session and weekly quota meters, context meter and tools](docs/media/showcase/07-limits-detail.png)
