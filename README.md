@@ -13,6 +13,12 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 - Read along with Arabic verses and optional word/verse meanings where verified content is available.
 - Toggle prayer-board preview and Quran focus independently.
 
+## Install the development preview (Hermes only)
+
+Requires an existing compatible Hermes Desktop installation and Python 3.10+. Clone or download this repository, then run `python3 install.py install` as your normal user. The installer refuses to overwrite other plugins. `python3 install.py uninstall` removes only its unchanged managed plugin entry points; it leaves personal data intact.
+
+This installs **code only**. Recitations and translation/word-timing files must be supplied separately to the audio plugin's `data` directory; the public preview does not redistribute them. Do not expect playback to work before compatible files are present. The full portable data-source workflow and bilingual interface are still under development.
+
 ## Source layout
 
 `plugins/` contains the Hermes Desktop plugin sources. The existing Hermes desktop application and its supported plugin SDK are required. This source snapshot does not bundle third-party recitation recordings, Quran translations, private preferences, credentials, chat history, or local subscription data. The portable installer and data-source/rights documentation will be added after verification.
