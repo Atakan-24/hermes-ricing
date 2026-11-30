@@ -19,6 +19,7 @@ Captured from the actual Beelink Hermes Desktop while Al-Ikhlas is playing. The 
 - Repeat recordings, pause, resume, and preserve completed repetitions.
 - Estimate audio duration and remaining playback time for a practice plan.
 - Read along with Arabic verses and optional word/verse meanings where verified content is available.
+- Supports recording-specific verse timing files for both Alafasy recordings and Fatih Seferagic. Without a matching timing file, manual verse navigation remains available. Word highlighting requires its own verified word-level alignment.
 - Toggle prayer-board preview and Quran focus independently.
 
 ## Install the development preview (Hermes only)
