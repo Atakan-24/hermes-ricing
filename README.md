@@ -45,6 +45,12 @@ Captured on the author's Mac using the locally installed plugin components in an
 
 The same five plugin entry points install on macOS. Installation, repeat installation, uninstall and collision refusal were verified in a temporary Hermes home on the Mac without changing the existing personal configuration. The full portable recitation-data setup remains a separate task.
 
+### macOS Quran reading in motion
+
+[![Moving Arabic verse with active word highlighting and horizontal follow](docs/media/mac-quran-follow.gif)](https://atakan-24.github.io/hermes-ricing/#mac-quran-follow)
+
+[Play the second video: macOS Quran word-follow demo](https://atakan-24.github.io/hermes-ricing/#mac-quran-follow). The actual Mac plugin components replay the matching Al-Asr recording's timing data to show automatic verse changes and smooth horizontal tracking of the current word. This silent component demo contains no private chat content or recitation audio.
+
 ## Live Arch Linux preview
 
 Captured from the actual Beelink Hermes Desktop while Al-Ikhlas is playing. The word highlight and remaining time advance with the recording. The current personal preview still uses German labels. The public clip is silent and cropped to exclude private chat, account details and translated text; it is not a demonstration of a fresh public installation.
