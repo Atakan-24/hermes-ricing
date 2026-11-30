@@ -4,6 +4,14 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 
 **Development preview.** This repository contains the desktop plugin source being made portable for Arch Linux and macOS. English is the planned default, with a German language option. Installation, bilingual UI acceptance, and the Arch walkthrough are in progress; this is not a finished release.
 
+## Live Arch Linux preview
+
+Captured from the actual Beelink Hermes Desktop while Al-Ikhlas is playing. The word highlight and remaining time advance with the recording. The current personal preview still uses German labels. The public clip is silent and cropped to exclude private chat, account details and translated text; it is not a demonstration of a fresh public installation.
+
+[![Live Quran playback excerpt](docs/media/quran-live-preview.gif)](https://github.com/Atakan-24/hermes-ricing/releases/tag/arch-demo-2026-11-30)
+
+[Video (MP4)](https://github.com/Atakan-24/hermes-ricing/releases/download/arch-demo-2026-11-30/Hermes-Ricing-Arch-Quran-Demo.mp4) · [Ready](docs/media/quran-ready.png) · [Playing](docs/media/quran-playing.png) · [Next verse](docs/media/quran-next-verse.png)
+
 ## Quran memorization
 
 - Choose single surahs (90–114) or independent learning/review lists.
