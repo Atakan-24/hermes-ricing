@@ -1,8 +1,8 @@
-import { COMPOSER_AREAS, host, useValue } from '@hermes/plugin-sdk'
+import { useI18n,COMPOSER_AREAS, host, useValue } from '@hermes/plugin-sdk'
 import {createElement as h,useEffect,useRef,useState} from 'react'
 
 const levels=['minimal','low','medium','high','xhigh','max','ultra']
-const names=['Minimal','Niedrig','Mittel','Hoch','Extra hoch','Max','Ultra']
+const deNames=['Minimal','Niedrig','Mittel','Hoch','Extra hoch','Max','Ultra']
 const short=['Min','Low','Med','High','XHigh','Max','Ultra']
 // Indices into the native Hermes menu, not a separate seven-step slider.
 function choicesFor(model){
@@ -15,6 +15,8 @@ function choicesFor(model){
  return [] // No verified ladder: leave the native selector available rather than guess.
 }
 function Scale(){
+ const english=useI18n().locale!=='de'; const t=(de,en)=>english?en:de;const names=english?['Minimal','Low','Medium','High','Extra high','Max','Ultra']:deNames;
+
   const model=useValue(host.state.model), allowed=choicesFor(model)
   const nativeLabel=useRef(null), root=useRef(null), draft=useRef(null), target=useRef(null), lock=useRef(false)
   const [label,setLabel]=useState(''),[disabled,setDisabled]=useState(true),[preview,setPreview]=useState(null),[busy,setBusy]=useState(false)
@@ -30,7 +32,7 @@ function Scale(){
     sync();const o=new MutationObserver(sync);o.observe(r,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','aria-label']});return ()=>o.disconnect()
   },[sid,connection,model])
   const raw=short.indexOf(label.split('→').pop().trim()), selected=allowed.includes(raw)?raw:allowed.filter(v=>v<=raw).pop()??allowed[0], shown=preview??Math.max(0,allowed.indexOf(selected))
-  const text=preview!==null?names[allowed[preview]]:label==='Off'?'Aus':names[selected]||label
+  const text=preview!==null?names[allowed[preview]]:label==='Off'?t("Aus","Off"):names[selected]||label
   function cancel(){draft.current=null;target.current=null;setPreview(null)}
   function change(e){if(!target.current)target.current={sid,connection,model};draft.current=Number(e.target.value);setPreview(draft.current)}
   async function toggleFast(e){
@@ -39,7 +41,7 @@ function Scale(){
     lock.current=true;let menu;const frame=()=>new Promise(r=>requestAnimationFrame(r));try{
       if(pill.getAttribute('aria-expanded')!=='true')pill.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
       for(let i=0;i<12&&!menu;i++){menu=document.getElementById(pill.getAttribute('aria-controls')||'');if(!menu)await frame()}
-      if(!current())return;const sw=Array.from(menu?.querySelectorAll('[role="switch"]')||[]).find(n=>/^(fast|schnell)$/i.test(n.getAttribute('aria-label')||''));if(!sw||sw.disabled||sw.getAttribute('aria-disabled')==='true'){host.notify({kind:'info',message:'Für dieses Modell ist der Schnellmodus hier nicht verfügbar.'});return}sw.click()
+      if(!current())return;const sw=Array.from(menu?.querySelectorAll('[role="switch"]')||[]).find(n=>/^(fast|schnell)$/i.test(n.getAttribute('aria-label')||''));if(!sw||sw.disabled||sw.getAttribute('aria-disabled')==='true'){host.notify({kind:'info',message:t("Für dieses Modell ist der Schnellmodus hier nicht verfügbar.","Fast mode is unavailable for this model.")});return}sw.click()
     }finally{if(menu?.isConnected)menu.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await frame();if(current())trigger.focus({preventScroll:true});lock.current=false}
   }
   const timer=useRef(0), holding=useRef(false)
@@ -64,11 +66,11 @@ function Scale(){
       e.preventDefault();e.stopImmediatePropagation();if(e.type==='keyup'){holding.current=false;later();return}holding.current=true;clearTimeout(timer.current);const k=e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:1;draft.current=Math.min(allowed.length-1,Math.max(0,(draft.current??n)+k));setPreview(draft.current)}
     lock.current=true;document.addEventListener('pointerdown',leave,true);window.addEventListener('keydown',relay,true);window.addEventListener('keyup',relay,true)
     try{pill.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));for(let i=0;i<12&&!popup;i++){popup=document.getElementById(pill.getAttribute('aria-controls')||'');if(!popup)await frame()}
-      if(!popup||!current())throw Error('Chatmenü nicht bereit');const rows=popup.querySelectorAll('[role="menuitemradio"]');if(rows.length!==levels.length)throw Error('Unbekannte Stufenauswahl');rows[allowed[n]].click()
-    }catch(e){if(current())host.notify({kind:'error',message:'Denkstufe nicht übernommen: '+String(e.message||e)})}
+      if(!popup||!current())throw Error(t("Chatmenü nicht bereit","Chat menu not ready"));const rows=popup.querySelectorAll('[role="menuitemradio"]');if(rows.length!==levels.length)throw Error(t("Unbekannte Stufenauswahl","Unknown reasoning levels"));rows[allowed[n]].click()
+    }catch(e){if(current())host.notify({kind:'error',message:t("Denkstufe nicht übernommen: ","Could not apply reasoning effort:")+String(e.message||e)})}
     finally{try{if(popup?.isConnected){popup.addEventListener('focusScope.autoFocusOnUnmount',event=>{event.preventDefault();restore()},{once:true});popup.style.setProperty('animation','none','important');popup.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))}await frame();restore()}
       finally{window.removeEventListener('keydown',relay,true);window.removeEventListener('keyup',relay,true);document.removeEventListener('pointerdown',leave,true);lock.current=false;if(target.current===t){if(draft.current===n&&!holding.current)cancel();else if(!holding.current)later()}}}
   }
-  return h('span',{ref:root,'data-effort-level':'',style:{opacity:effortOpacity,transition:'opacity .25s ease'},onMouseEnter:()=>setEngaged(true),onMouseLeave:()=>setEngaged(false),onFocusCapture:()=>setEngaged(true),onBlurCapture:e=>{if(!e.currentTarget.contains(e.relatedTarget))setEngaged(false)}},label&&h('span',{style:{display:'inline-grid',gap:1,width:86,fontSize:10,color:'var(--ui-text-secondary)'},title:'Denkstufe ziehen oder mit den Pfeiltasten ändern'},h('span',{style:{display:'flex',justifyContent:'flex-end',alignItems:'center',gap:4}},h('button',{type:'button','aria-label':'Schnellmodus','aria-pressed':fast,disabled:disabled||!sid,title:fast?'Schnellmodus an – ausschalten':'Schnellmodus aus – einschalten',onClick:toggleFast,style:{display:'inline-grid',placeItems:'center',width:24,height:24,border:0,padding:0,cursor:'pointer',background:'transparent',color:fast?'var(--ui-accent)':'var(--ui-text-secondary)'}},h('svg',{viewBox:'0 0 24 24',width:21,height:21,'aria-hidden':true,focusable:'false'},h('path',{d:'M14 2 4 14h7l-1 8 10-13h-7z',fill:fast?'currentColor':'none',stroke:'currentColor',strokeWidth:1.7,strokeLinejoin:'round'}))),h('strong',null,text)),allowed.length>0&&h('input',{type:'range','aria-label':'Denkstufe','aria-valuetext':text,min:0,max:allowed.length-1,step:1,value:shown,disabled:disabled||busy||!sid||document.querySelectorAll('[data-slot="composer-dock"]').length!==1,onChange:change,onPointerDown:e=>{clearTimeout(timer.current);e.currentTarget.focus({preventScroll:true});e.currentTarget.setPointerCapture(e.pointerId)},onPointerUp:later,onKeyDown:press,onKeyUp:release,onBlur:()=>{if(!lock.current){holding.current=false;if(draft.current!==null)later()}},onPointerCancel:()=>{clearTimeout(timer.current);cancel()},style:{width:'100%',height:12,margin:0,accentColor:'var(--ui-accent)',cursor:'pointer'}})))
+  return h('span',{ref:root,'data-effort-level':'',style:{opacity:effortOpacity,transition:'opacity .25s ease'},onMouseEnter:()=>setEngaged(true),onMouseLeave:()=>setEngaged(false),onFocusCapture:()=>setEngaged(true),onBlurCapture:e=>{if(!e.currentTarget.contains(e.relatedTarget))setEngaged(false)}},label&&h('span',{style:{display:'inline-grid',gap:1,width:86,fontSize:10,color:'var(--ui-text-secondary)'},title:t("Denkstufe ziehen oder mit den Pfeiltasten ändern","Drag or use the arrow keys to adjust reasoning effort")},h('span',{style:{display:'flex',justifyContent:'flex-end',alignItems:'center',gap:4}},h('button',{type:'button','aria-label':t("Schnellmodus","Fast mode"),'aria-pressed':fast,disabled:disabled||!sid,title:fast?t("Schnellmodus an – ausschalten","Turn fast mode off"):t("Schnellmodus aus – einschalten","Turn fast mode on"),onClick:toggleFast,style:{display:'inline-grid',placeItems:'center',width:24,height:24,border:0,padding:0,cursor:'pointer',background:'transparent',color:fast?'var(--ui-accent)':'var(--ui-text-secondary)'}},h('svg',{viewBox:'0 0 24 24',width:21,height:21,'aria-hidden':true,focusable:'false'},h('path',{d:'M14 2 4 14h7l-1 8 10-13h-7z',fill:fast?'currentColor':'none',stroke:'currentColor',strokeWidth:1.7,strokeLinejoin:'round'}))),h('strong',null,text)),allowed.length>0&&h('input',{type:'range','aria-label':t("Denkstufe","Reasoning effort"),'aria-valuetext':text,min:0,max:allowed.length-1,step:1,value:shown,disabled:disabled||busy||!sid||document.querySelectorAll('[data-slot="composer-dock"]').length!==1,onChange:change,onPointerDown:e=>{clearTimeout(timer.current);e.currentTarget.focus({preventScroll:true});e.currentTarget.setPointerCapture(e.pointerId)},onPointerUp:later,onKeyDown:press,onKeyUp:release,onBlur:()=>{if(!lock.current){holding.current=false;if(draft.current!==null)later()}},onPointerCancel:()=>{clearTimeout(timer.current);cancel()},style:{width:'100%',height:12,margin:0,accentColor:'var(--ui-accent)',cursor:'pointer'}})))
 }
 export default {id:'denk-skala',name:'Denkstufe',register(ctx){ctx.register({id:'skala',area:COMPOSER_AREAS.underside,order:85,render:()=>h(Scale)})}}

@@ -2,7 +2,7 @@
 
 Quran memorization while working in Hermes Desktop is the main goal. The companion Desert Matrix theme brings an Arch-inspired prayer timetable into the chat background.
 
-**Development preview for macOS and Arch Linux.** Hermes Ricing runs as desktop plugins on both platforms, with a compatible existing Hermes Desktop installation. The code-only installer has been tested on both macOS and Arch Linux. English is the planned default, with a German language option; complete bilingual and fresh-install audio acceptance are still in progress.
+**Development preview for macOS and Arch Linux.** Hermes Ricing runs as desktop plugins on both platforms, with a compatible existing Hermes Desktop installation. The code-only installer has been tested on both macOS and Arch Linux. Use the EN/DE button next to the prayer settings to switch the plugin interface between English and German. This does not translate your chats, recitations or Quran translation files.
 
 [macOS preview](#macos-preview) · [Arch Linux preview](#live-arch-linux-preview) · [Installation](#install-the-development-preview-hermes-only)
 
@@ -16,7 +16,7 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 
 The animated strip is from the actual live Arch desktop. Open the online player for play, pause and seeking.
 
-The full desktop preview shows how Quran study fits into the everyday Hermes workspace: an Arch-style number-art logo in both chat and sidebar, a dedicated Quran panel, the composer, and a compact status bar. The screenshots were rendered on the Beelink running Arch Linux using the actual plugin components in an isolated UI demonstration. Example quota/context values and sample chats are not personal account data. The English/German switch is shown in a development candidate; some labels still need translation and the candidate is not yet available in the public installer.
+The full desktop preview shows how Quran study fits into the everyday Hermes workspace: an Arch-style number-art logo in both chat and sidebar, a dedicated Quran panel, the composer, and a compact status bar. The screenshots were rendered on the Beelink running Arch Linux using the actual plugin components in an isolated UI demonstration. Example quota/context values and sample chats are not personal account data. The public installer includes the EN/DE switch. The screenshots show an earlier development build.
 
 ### Full workspace in motion
 
@@ -49,7 +49,7 @@ The prayer preview temporarily reveals the timetable in the chat background. The
 
 ![Hermes Ricing on macOS with Arch-style wallpaper, Quran learning controls, language switch and quota bar](docs/media/showcase/mac-workspace.png)
 
-Captured on the author's Mac using the locally installed plugin components in an isolated, empty demo workspace. No personal conversations, chat titles or real quota values are shown. The language switch and some other controls pictured are from the private development configuration; the public installer ships the code-only preview.
+Captured on the author's Mac using the locally installed plugin components in an isolated, empty demo workspace. No personal conversations, chat titles or real quota values are shown. The language switch is included in the public code-only installer. Other details of the private setup may differ.
 
 The same five plugin entry points install on macOS. Installation, repeat installation, uninstall and collision refusal were verified in a temporary Hermes home on the Mac without changing the existing personal configuration. The full portable recitation-data setup remains a separate task.
 

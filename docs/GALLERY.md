@@ -57,7 +57,7 @@ Select Prayers to reveal the full Desert Matrix timetable, with the chat and Qur
 
 ![German preview of the same desktop components](media/showcase/06-german.png)
 
-The EN/DE control demonstrates the language switch in the development candidate. The English interface is in progress, with some untranslated dynamic labels; the screenshots do not indicate that the candidate has already shipped in the public code installer.
+The EN/DE control is available in the public installer. The screenshots predate the translation update; the language switch controls interface labels, not the Quran corpus.
 
 ## Deutsche Übersicht
 
@@ -69,6 +69,6 @@ Die Galerie zeigt die tatsächlichen Plugin-Komponenten in einer isolierten Ober
 - [Quran-Fokus](#quran-focus): arabischer Text bleibt hell, die übrige Oberfläche kann individuell abgedunkelt werden.
 - [Rezitatoren](#reciter-settings) und [Übungslisten](#learning-and-review): Suren auswählen, Wiederholungen festlegen, Lernstand und Hörverlauf getrennt verwalten.
 - [Gebetszeiten](#prayer-timetable): vollständige Desert-Matrix-Tafel vorübergehend als Hintergrund anzeigen; danach zur normalen Logo-Ansicht zurückkehren.
-- [Sprachwahl](#english--german-switch): Englisch/Deutsch im Entwicklungskandidaten. Einzelne Bezeichnungen sind noch nicht vollständig übersetzt; der Kandidat ist noch nicht im öffentlichen Installer enthalten.
+- [Sprachwahl](#english--german-switch): Der öffentliche Installer enthält den EN/DE-Schalter. Er ändert die Oberfläche, nicht die Quran-Übersetzung.
 
 Die öffentliche Quellvorschau enthält keine privaten Einstellungen, Rezitationsaufnahmen oder Übersetzungsdateien. [Installationshinweise](../README.md#install-the-development-preview-hermes-only).
