@@ -2,9 +2,15 @@
 
 Quran memorization while working in Hermes Desktop is the main goal. The companion Desert Matrix theme brings an Arch-inspired prayer timetable into the chat background.
 
-**Development preview for macOS and Arch Linux.** Hermes Ricing runs as desktop plugins on both platforms, with a compatible existing Hermes Desktop installation. The code-only installer has been tested on both macOS and Arch Linux. Use the EN/DE button next to the prayer settings to switch the plugin interface between English and German. This does not translate your chats, recitations or Quran translation files.
+**Standard release for macOS and Arch Linux: [v1.0.0](https://github.com/Atakan-24/hermes-ricing/releases/tag/v1.0.0).** Hermes Ricing runs as desktop plugins on both platforms, with a compatible existing Hermes Desktop installation. The code-only installer has been tested on both macOS and Arch Linux. Use the EN/DE button next to the prayer settings to switch the plugin interface between English and German. This does not translate your chats, recitations or Quran translation files.
 
-[macOS preview](#macos-preview) · [Arch Linux preview](#live-arch-linux-preview) · [Installation](#install-the-development-preview-hermes-only)
+[macOS preview](#macos-preview) · [Arch Linux preview](#live-arch-linux-preview) · [Installation](#install-the-standard-release-hermes-only)
+
+## Current Quran reading view
+
+![Quran verse highlighted in gold in Hermes Desktop on macOS](docs/media/mac-quran-gold.png)
+
+Cropped from the running macOS app. Gold marks the recited verse; the surrounding verses keep the reading colors. The default for new installs is **Gold only**. In Quran focus → Second word color, choose Gold / white or Purple · rainbow on manual pause only. Click a verse number to start there when matching timing data is available. The Arch background has its own opacity slider under Logos. Existing color choices are preserved.
 
 ## Desktop showcase
 
@@ -77,14 +83,14 @@ Captured from the actual Beelink Hermes Desktop while Al-Ikhlas is playing. The 
 - Supports recording-specific verse timing files for both Alafasy recordings and Fatih Seferagic. Without a matching timing file, manual verse navigation remains available. Word highlighting requires its own verified word-level alignment.
 - Toggle prayer-board preview and Quran focus independently.
 
-## Install the development preview (Hermes only)
+## Install the standard release (Hermes only)
 
 Requires an existing compatible Hermes Desktop installation and Python 3.10+. Clone or download this repository, then run `python3 install.py install` as your normal user. The installer refuses to overwrite other plugins. `python3 install.py uninstall` removes only its unchanged managed plugin entry points; it leaves personal data intact.
 
-This installs **code only**. Recitations and translation/word-timing files must be supplied separately to the audio plugin's `data` directory; the public preview does not redistribute them. Do not expect playback to work before compatible files are present. The full portable data-source workflow and bilingual interface are still under development.
+This installs **code only**. Recitations and translation/word-timing files must be supplied separately to the audio plugin's `data` directory; the release does not redistribute them. Do not expect playback to work before compatible files are present. The full portable data-source workflow and bilingual interface are still under development.
 
 ## Source layout
 
-`plugins/` contains the Hermes Desktop plugin sources. The existing Hermes desktop application and its supported plugin SDK are required. This source snapshot does not bundle third-party recitation recordings, Quran translations, private preferences, credentials, chat history, or local subscription data. The portable installer and data-source/rights documentation will be added after verification.
+`plugins/` contains the Hermes Desktop plugin sources. The existing Hermes desktop application and its supported plugin SDK are required. This source snapshot does not bundle third-party recitation recordings, Quran translations, private preferences, credentials, chat history, or local subscription data. The location picker needs a compatible external timetable bridge and city catalog. Neither a private city choice nor a background service is installed by this package.
 
 Related project: [Arch Linux Prayer Board](https://github.com/Atakan-24/arch-linux-prayer-board). Hermes Ricing will be an optional companion, not a replacement for the standalone prayer board.
