@@ -2,6 +2,20 @@
 
 [Back to installation and source overview](../README.md) · [Deutsch](#deutsche-übersicht)
 
+## Live on Arch Linux · 5 December 2026
+
+[Watch both videos with playback controls](https://atakan-24.github.io/hermes-ricing/#live-2026-12-05). Recorded directly from the running Hermes Desktop window on the Beelink. The screenshots are still frames from those recordings. No sample data or simulated playback; both clips are silent and cropped to leave out the chat sidebar and account details.
+
+[![Live recitation of Al-Ikhlas with the active word highlighted](media/live-2026-12-05/quran.png)](https://atakan-24.github.io/hermes-ricing/#live-2026-12-05)
+
+[Quran playback · 13 seconds](media/live-2026-12-05/quran.mp4) — watch the highlight move from word to word.
+
+[![Desert Matrix prayer board with the Arch logo and countdown](media/live-2026-12-05/board.png)](https://atakan-24.github.io/hermes-ricing/#live-2026-12-05)
+
+[Prayer board · 8 seconds](media/live-2026-12-05/board.mp4) — the countdown advances on the running board.
+
+## Earlier demonstration screenshots
+
 These screenshots show the actual plugin components running in an isolated Chromium UI demonstration on an Arch Linux Beelink. The chat shell is a demonstration fixture, subscription and context values are examples, and audio playback is simulated. The separately linked live recording in the README is from the actual Hermes Desktop. The gallery shows a bilingual development candidate, not a promise that all of these features are available in a fresh public installation. Some interface labels remain German in the English preview.
 
 ## Full workspace

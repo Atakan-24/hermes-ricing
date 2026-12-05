@@ -6,6 +6,18 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 
 [macOS preview](#macos-preview) · [Arch Linux preview](#live-arch-linux-preview) · [Installation](#install-the-standard-release-hermes-only)
 
+## Live on Arch Linux · 5 December 2026
+
+[Watch both videos with playback controls](https://atakan-24.github.io/hermes-ricing/#live-2026-12-05). Recorded directly from the running Hermes Desktop window on the Beelink. The screenshots are still frames from those recordings. No sample data or simulated playback; both clips are silent and cropped to leave out the chat sidebar and account details.
+
+[![Live recitation of Al-Ikhlas with the active word highlighted](docs/media/live-2026-12-05/quran.png)](https://atakan-24.github.io/hermes-ricing/#live-2026-12-05)
+
+[Quran playback · 13 seconds](docs/media/live-2026-12-05/quran.mp4) — watch the highlight move from word to word.
+
+[![Desert Matrix prayer board with the Arch logo and countdown](docs/media/live-2026-12-05/board.png)](https://atakan-24.github.io/hermes-ricing/#live-2026-12-05)
+
+[Prayer board · 8 seconds](docs/media/live-2026-12-05/board.mp4) — the countdown advances on the running board.
+
 ## Current Quran reading view
 
 ![Quran verse highlighted in gold in Hermes Desktop on macOS](docs/media/mac-quran-gold.png)
