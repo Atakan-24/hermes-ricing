@@ -6,6 +6,12 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 
 [macOS preview](#macos-preview) · [Arch Linux preview](#live-arch-linux-preview) · [Installation](#install-the-standard-release-hermes-only)
 
+## Full Ricing · motion preview
+
+![Animated Arch background, dimming and Quran focus](docs/media/hermes-workspace/motion.gif)
+
+Silent macOS component demonstration. [Open the full player](https://atakan-24.github.io/hermes-ricing/#workspace-motion).
+
 ## Live on Arch Linux · 5 December 2026
 
 [Watch both videos with playback controls](https://atakan-24.github.io/hermes-ricing/#live-2026-12-05). Recorded directly from the running Hermes Desktop window on the Beelink. The screenshots are still frames from those recordings. No sample data or simulated playback; both clips are silent and cropped to leave out the chat sidebar and account details.
