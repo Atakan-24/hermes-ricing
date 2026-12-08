@@ -10,7 +10,7 @@ Quran memorization while working in Hermes Desktop is the main goal. The compani
 
 ![Animated Arch background, dimming and Quran focus](docs/media/hermes-workspace/motion.gif)
 
-Silent macOS component demonstration. [Open the full player](https://atakan-24.github.io/hermes-ricing/#workspace-motion).
+Silent macOS component demonstration. [Download the full MP4](docs/media/hermes-workspace/full-workspace.mp4). [Open the full player](https://atakan-24.github.io/hermes-ricing/#workspace-motion).
 
 ## Live on Arch Linux · 5 December 2026
 
@@ -110,5 +110,7 @@ This installs **code only**. Recitations and translation/word-timing files must 
 ## Source layout
 
 `plugins/` contains the Hermes Desktop plugin sources. The existing Hermes desktop application and its supported plugin SDK are required. This source snapshot does not bundle third-party recitation recordings, Quran translations, private preferences, credentials, chat history, or local subscription data. The location picker needs a compatible external timetable bridge and city catalog. Neither a private city choice nor a background service is installed by this package.
+
+[![Real Arch Linux Prayer Board desktop: countdown and application menu](docs/media/prayer-board-preview.gif)](https://atakan-24.github.io/hermes-ricing/#prayer-board)
 
 Related project: [Arch Linux Prayer Board](https://github.com/Atakan-24/arch-linux-prayer-board). Hermes Ricing will be an optional companion, not a replacement for the standalone prayer board.
