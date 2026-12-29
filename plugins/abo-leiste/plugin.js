@@ -12,6 +12,11 @@ function h(type,props,...children){if(props){props={...props};for(const k of ['a
 
 const ID = 'abo-leiste'
 const plans = [['Codex', 'openai-codex'], ['Claude', 'claude-subscription-directsdk-experimental']]
+const MAX_AGE_MS = 20 * 60_000
+const fresh = (stamp, now) => {
+  const age = now - Date.parse(stamp)
+  return age >= 0 && age < MAX_AGE_MS
+}
 const fmt = () => new Intl.NumberFormat(uiLanguage==='de'?'de-DE':'en-US', { maximumFractionDigits: 1 })
 const time = () => new Intl.DateTimeFormat(uiLanguage==='de'?'de-DE':'en-US', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })
 const inline = { display: 'inline-flex', flexWrap: 'nowrap', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }
@@ -31,9 +36,9 @@ function windowsFor(row, now) {
   if (row?.authenticated === false || usage?.accounts?.length || !Array.isArray(usage?.windows)) return selected
   for (const w of usage.windows) {
     const name = period(w?.label)
-    if (!name || (w.scope && w.scope !== 'account') || !Number.isFinite(w.used_percent) || w.used_percent < 0 || w.used_percent > 100) continue
+    if (!name || (w.scope && w.scope !== 'account') || !Number.isFinite(w.used_percent) || w.used_percent < 0 || w.used_percent > 100 || selected.some(item => item.name === name)) continue
     const reset = Date.parse(w.resets_at)
-    if (Number.isFinite(reset) && reset <= now) continue
+    if ((w.resets_at != null && !Number.isFinite(reset)) || reset <= now) continue
     selected.push({ name, free: 100 - w.used_percent, reset })
   }
   return selected.sort((a, b) => (a.name === 'Sitzung' ? 0 : 1) - (b.name === 'Sitzung' ? 0 : 1))
@@ -68,7 +73,7 @@ function Usage({name,windows,usage}) {
       h('p',{style:{...section,color:'var(--ui-text-secondary)'}},'Quellen können sich überschneiden und werden nicht addiert. Cache-Tokens zählen mit. Nutzung auf anderen Geräten ist hier nicht aufgeschlüsselt.', usage?.checked_at?' Stand: '+time().format(new Date(usage.checked_at))+'.':'')))
 }
 
-function Plan({ name, windows, checked, fallback, credits, usage }) {
+function Plan({ name, windows, checked, fallback, credits, usage, showUsage, loginRequired }) {
   const details = windows.length ? [name + ': verbleibendes Abo-Limit', ...windows.map(w => `${w.name}: ${pct(w.free)} frei · Reset ${Number.isFinite(w.reset) ? time().format(w.reset) : 'nicht gemeldet'}`), `Anbieter-Cache geprüft: ${time().format(checked)}`].join('\n') : `${name}: ${fallback}`
   const resetIn = reset => {
     if (!Number.isFinite(reset)) return '—'
@@ -87,8 +92,9 @@ function Plan({ name, windows, checked, fallback, credits, usage }) {
   }
 
   return h('span', { style:{...inline,gap:7}, title:details, 'data-abo':name },
-    h('span', {style:{display:'inline-flex',flexDirection:'column',gap:1}}, h(Usage,{name,windows,usage}),h(Bonus,{credits})),
-    h('span', { style:{display:'inline-flex',flexDirection:'column',gap:1} }, row('Sitzung'),row('Woche')))
+    h('span', {style:{display:'inline-flex',flexDirection:'column',gap:1}}, showUsage?h(Usage,{name,windows,usage}):h('strong',null,name),credits&&h(Bonus,{credits})),
+    loginRequired?h('small',null,uiLanguage==='de'?'Nicht angemeldet':'Not signed in'):
+      h('span', { style:{display:'inline-flex',flexDirection:'column',gap:1} }, row('Sitzung'),row('Woche')))
 }
 
 function Bonus({credits}) {
@@ -109,18 +115,36 @@ function AboLeiste({ctx}) {const appLocale=readLocale();
   const epoch = gatewayActivationEpoch()
   const local = source === 'local' && owner?.connectionId === 'local' && profile === 'default'
   const ready = local && gateway === 'open'
-  const query = useQuery({ queryKey:[ID,'v1',source,profile,epoch], queryFn:() => readPlans(epoch), enabled:ready,
+  const quotaQuery = useQuery({queryKey:[ID,'machine-subscriptions'],refetchInterval:60_000,staleTime:30_000,retry:false,queryFn:async()=>{
+    const file=await ctx.files.readText('data','subscription-limits.json')
+    if (!file.ok) return null
+    const data=JSON.parse(file.text)
+    return data?.version === 1 && data.profile === 'default' ? data : null
+  }})
+  const now = Date.now()
+  const quota = fresh(quotaQuery.data?.checked_at,now) ? quotaQuery.data : null
+  const query = useQuery({ queryKey:[ID,'v1',source,profile,epoch], queryFn:() => readPlans(epoch), enabled:ready && !quota,
     staleTime:45000, refetchInterval:60000, refetchIntervalInBackground:false, retry:false })
   const creditQuery = useQuery({queryKey:[ID,'bonus-resets',epoch],enabled:ready,refetchInterval:60000,retry:false,queryFn:async()=>{const r=await ctx.files.readText('data','reset-status.json');if(!r.ok)throw Error(r.message||r.error);return JSON.parse(r.text)}})
   const usageQuery=useQuery({queryKey:[ID,'lokaler-verbrauch',source,profile,epoch],enabled:ready,refetchInterval:60000,staleTime:30000,retry:false,queryFn:async()=>{const r=await ctx.files.readText('data','verbrauch.json');if(!r.ok)throw Error('Verbrauch nicht verfügbar');const d=JSON.parse(r.text);if(!Number.isFinite(Date.parse(d.checked_at)))throw Error('Ungültiger Datenstand');return d}})
-  const creditData = ready && !creditQuery.isError && Date.now()-Date.parse(creditQuery.data?.checked_at)<20*60000 ? creditQuery.data : null
-  if (!local) return null
-  const data = ready && !query.isError ? query.data : null
-  const extra = windowsFor({usage:{windows:creditData?.claude_windows}},Date.now())
-  const fallback = !ready ? 'offline' : query.isPending ? 'lädt …' : 'nicht gemeldet'
-  return h('div', { 'data-abo-leiste':'', role:'group', 'aria-label':'Verbleibende Abo-Limits', style:strip },
+  const creditData = ready && !creditQuery.isError && fresh(creditQuery.data?.checked_at,now) ? creditQuery.data : null
+  const data = ready && !quota && !query.isError ? query.data : null
+  const sourceLabel = uiLanguage==='de'?'Abo-Limits dieses Geräts':'Subscription limits on this device'
+  const waiting = quotaQuery.isPending || (ready && !quota && query.isPending)
+  return h('div', { 'data-abo-leiste':'', role:'group', 'aria-label':local?'Verbleibende Abo-Limits':sourceLabel, style:strip },
+    !local&&h('small',null,sourceLabel),
     h('button',{type:'button','aria-label':'Gebetszeiten im Hintergrund hervorheben','aria-pressed':preview,title:'Gebetszeiten im Chat-Hintergrund heller anzeigen · nochmal: zurück',style:{border:'1px solid var(--ui-stroke-secondary)',borderRadius:5,background:'transparent',color:preview?'var(--ui-accent)':'var(--ui-text-primary)',padding:'2px 5px',fontSize:11,cursor:'pointer'},onClick:()=>window.dispatchEvent(new CustomEvent('desert-matrix:prayer-preview-toggle')),onContextMenu:e=>{e.preventDefault();window.dispatchEvent(new CustomEvent('desert-matrix:background-settings'))}},'◉ Gebete'),
-    h('span',{'data-abo-provider-pair':'',style:{display:'inline-flex',flexWrap:'nowrap',alignItems:'center',gap:9,whiteSpace:'nowrap'}},...plans.map(([name], i) => h(Plan, { key:name, name, windows:name==='Claude'?[...(data?.[i]||[]),...extra]:(data?.[i]||[]), checked:query.dataUpdatedAt||Date.parse(creditData?.checked_at)||Date.now(), fallback, usage:ready&&!usageQuery.isError?usageQuery.data:null, credits:creditData?.[name.toLowerCase()] }))))
+    h('span',{'data-abo-provider-pair':'',style:{display:'inline-flex',maxWidth:'100%',flexWrap:'wrap',alignItems:'center',gap:9,whiteSpace:'nowrap'}},...plans.map(([name, id], i) => {
+      const snapshot = quota?.providers?.[id]
+      const timed = fresh(snapshot?.fetched_at, now)
+      const legacyWindows = name==='Claude' && fresh(creditData?.claude_checked_at,now) ? creditData?.claude_windows : []
+      const windows = quota ? (timed ? windowsFor({usage:snapshot},now) : []) :
+        (data?.[i]?.length ? data[i] : windowsFor({usage:{windows:legacyWindows}},now))
+      const loginRequired = snapshot?.status === 'login_required'
+      const checked = timed ? Date.parse(snapshot.fetched_at) : data?.[i]?.length ? query.dataUpdatedAt : Date.parse(creditData?.claude_checked_at)
+      const fallback = loginRequired ? (uiLanguage==='de'?'Nicht angemeldet':'Not signed in') : waiting ? 'lädt …' : 'Keine aktuelle Abo-Auskunft'
+      return h(Plan,{key:name,name,windows,checked,fallback,loginRequired,showUsage:ready,usage:ready&&!usageQuery.isError?usageQuery.data:null,credits:creditData?.[name.toLowerCase()]})
+    })))
 }
 
 export default { id:ID, name:'Abo-Leiste', register(ctx) {
