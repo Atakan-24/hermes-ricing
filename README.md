@@ -59,6 +59,8 @@ The full desktop preview shows how Quran study fits into the everyday Hermes wor
 - Adjustable brightness and placement; Quran focus can dim the surrounding controls without hiding the Arabic text.
 - Example values in this screenshot illustrate the UI, not a guarantee of provider quotas or account access.
 
+To show this device’s account limits even in remote chats, run `python3 scripts/refresh-subscription-limits.py` on the device running Hermes Desktop. The script reads the local default profile through `hermes usage`, does not run inference, and writes only an expiring local quota cache. The chat is not sent anywhere. The bar labels the data as belonging to this device and does not show local detailed usage history in remote chats. For automatic refresh, run the same command about every 10 minutes with your existing local scheduler; the installer does not create a background service. Add `--data-dir` if your desktop app uses a custom plugin data directory. Claude shows **Not signed in** when the Claude subscription integration reports that a local login is missing.
+
 ### Quran focus and prayer timetable
 
 [![Quran focus with the rest of the interface dimmed](docs/media/showcase/02-quran-focus.png)](docs/GALLERY.md#quran-focus)
